@@ -3,113 +3,380 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Predicci&oacute;n de Math Score</title>
+    <meta name="theme-color" content="#0b2239">
+    <title>Estimador de seguro médico</title>
     <style>
-        body {
-            margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            background: #f3f6fa;
-            color: #222;
+        :root {
+            --ink: #102a43;
+            --muted: #627d98;
+            --navy: #0b2239;
+            --teal: #18a999;
+            --teal-dark: #0f8277;
+            --mint: #d9f5ef;
+            --paper: #ffffff;
+            --line: #d9e2ec;
+            --background: #edf4f7;
+            --danger: #b42318;
         }
 
-        .contenedor {
-            max-width: 540px;
-            margin: 40px auto;
-            padding: 24px;
-            background: #fff;
-            border: 1px solid #ddd;
-            border-radius: 6px;
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at 8% 10%, rgba(24, 169, 153, 0.18), transparent 28%),
+                linear-gradient(145deg, #f7fbfc 0%, var(--background) 100%);
+            color: var(--ink);
+        }
+
+        .page {
+            width: min(1120px, calc(100% - 32px));
+            margin: 32px auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--teal);
+            color: white;
+            box-shadow: 0 8px 18px rgba(24, 169, 153, 0.28);
+        }
+
+        .status {
+            padding: 7px 11px;
+            border: 1px solid #b7e9df;
+            border-radius: 999px;
+            background: #effcf9;
+            color: #08766c;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status.checking {
+            border-color: #d9e2ec;
+            background: #f5f7fa;
+            color: #627d98;
+        }
+
+        .status.offline {
+            border-color: #f4b4ae;
+            background: #fff1f0;
+            color: var(--danger);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 0.82fr 1.18fr;
+            overflow: hidden;
+            border: 1px solid rgba(217, 226, 236, 0.9);
+            border-radius: 28px;
+            background: var(--paper);
+            box-shadow: 0 24px 70px rgba(16, 42, 67, 0.14);
+        }
+
+        .intro {
+            position: relative;
+            display: flex;
+            min-height: 680px;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            padding: 52px 44px;
+            background:
+                linear-gradient(160deg, rgba(24, 169, 153, 0.15), transparent 42%),
+                var(--navy);
+            color: white;
+        }
+
+        .intro::after {
+            position: absolute;
+            right: -120px;
+            bottom: -130px;
+            width: 330px;
+            height: 330px;
+            border: 44px solid rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+            content: "";
+        }
+
+        .eyebrow {
+            margin: 0 0 16px;
+            color: #74e0d3;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
         }
 
         h1 {
-            margin: 0 0 8px;
-            font-size: 24px;
-            text-align: center;
-            color: #1f2937;
+            max-width: 480px;
+            margin: 0;
+            font-size: clamp(36px, 5vw, 58px);
+            line-height: 1.02;
+            letter-spacing: -0.055em;
         }
 
-        .texto {
-            margin: 0 0 22px;
-            text-align: center;
-            color: #666;
+        .lead {
+            max-width: 420px;
+            margin: 22px 0 0;
+            color: #c8d9e6;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .steps {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            gap: 12px;
+            margin-top: 42px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #dbe9f3;
             font-size: 14px;
+        }
+
+        .step-number {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #74e0d3;
+            font-weight: 800;
+        }
+
+        .panel {
+            padding: 48px;
+        }
+
+        .panel h2 {
+            margin: 0 0 8px;
+            font-size: 27px;
+            letter-spacing: -0.035em;
+        }
+
+        .panel-copy {
+            margin: 0 0 30px;
+            color: var(--muted);
+            line-height: 1.5;
         }
 
         form {
             display: grid;
-            gap: 14px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 19px 16px;
+        }
+
+        .field-wide {
+            grid-column: 1 / -1;
         }
 
         label {
             display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-            font-size: 14px;
+            margin-bottom: 7px;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 750;
         }
 
         input,
         select {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #bbb;
-            border-radius: 4px;
-            font-size: 14px;
-            background: #fff;
+            min-height: 48px;
+            padding: 11px 13px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fbfdfe;
+            color: var(--ink);
+            font: inherit;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
         }
 
         input:focus,
         select:focus {
             outline: none;
-            border-color: #2563eb;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 4px rgba(24, 169, 153, 0.12);
         }
 
         button {
-            margin-top: 8px;
-            padding: 11px;
+            min-height: 52px;
+            margin-top: 3px;
+            padding: 12px 18px;
             border: none;
-            border-radius: 4px;
-            background: #2563eb;
+            border-radius: 13px;
+            background: var(--teal);
             color: white;
-            font-size: 15px;
-            font-weight: bold;
+            font: inherit;
+            font-weight: 800;
             cursor: pointer;
+            box-shadow: 0 12px 24px rgba(24, 169, 153, 0.24);
+            transition: transform 160ms ease, background 160ms ease;
         }
 
         button:hover {
-            background: #1d4ed8;
+            background: var(--teal-dark);
+            transform: translateY(-1px);
         }
 
         button:disabled {
-            opacity: 0.7;
+            opacity: 0.65;
             cursor: wait;
+            transform: none;
         }
 
         #resultado {
-            margin-top: 18px;
-            padding: 12px;
-            border-radius: 4px;
-            background: #eef4ff;
-            border: 1px solid #c9d8ff;
-            text-align: center;
-            font-weight: bold;
-            color: #1e3a8a;
+            display: none;
+            margin-top: 24px;
+            padding: 19px 20px;
+            border: 1px solid #b7e9df;
+            border-radius: 16px;
+            background: var(--mint);
+            color: #075e56;
+        }
+
+        #resultado.visible {
+            display: block;
+        }
+
+        .result-label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .result-value {
+            font-size: 27px;
+            font-weight: 850;
+            letter-spacing: -0.03em;
         }
 
         #resultado.error {
-            background: #fff0f0;
-            border-color: #ffc2c2;
-            color: #9f1239;
+            display: block;
+            border-color: #f4b4ae;
+            background: #fff1f0;
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        .disclaimer {
+            margin: 17px 0 0;
+            color: #829ab1;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 880px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .intro {
+                min-height: auto;
+                padding: 42px 34px;
+            }
+
+            .steps {
+                grid-template-columns: repeat(3, 1fr);
+            }
         }
 
         @media (max-width: 600px) {
-            .contenedor {
-                margin: 20px 12px;
-                padding: 20px;
+            .page {
+                width: min(100% - 20px, 1120px);
+                margin: 16px auto;
+            }
+
+            .status {
+                display: none;
+            }
+
+            .layout {
+                border-radius: 20px;
+            }
+
+            .intro,
+            .panel {
+                padding: 30px 23px;
+            }
+
+            .intro h1 {
+                font-size: 39px;
+            }
+
+            .steps,
+            form {
+                grid-template-columns: 1fr;
+            }
+
+            .field-wide {
+                grid-column: auto;
             }
         }
     </style>
     <script>
-        function predecirMathScore(event) {
+        const localBackend = "http://127.0.0.1:5000";
+
+        function apiUrl(path) {
+            const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+            const isExternalLocalPage =
+                window.location.protocol === "file:" ||
+                (isLocalHost && window.location.port !== "5000");
+
+            return (isExternalLocalPage ? localBackend : window.location.origin) + path;
+        }
+
+        async function revisarServidor() {
+            const status = document.getElementById("server-status");
+
+            try {
+                const response = await fetch(apiUrl("/health"));
+                if (!response.ok) {
+                    throw new Error("Servidor no disponible");
+                }
+
+                status.className = "status";
+                status.innerText = "Modelo de regresión activo";
+            } catch (error) {
+                status.className = "status offline";
+                status.innerText = "Servidor Flask desconectado";
+            }
+        }
+
+        async function predecirCosto(event) {
             event.preventDefault();
 
             const form = event.target;
@@ -118,107 +385,138 @@
             const formData = new URLSearchParams(new FormData(form));
 
             button.disabled = true;
-            button.innerText = "Calculando...";
-            resultado.className = "";
-            resultado.innerText = "Procesando prediccion...";
+            button.innerText = "Calculando estimación...";
+            resultado.className = "visible";
+            resultado.innerHTML = "Analizando los datos...";
 
-            fetch("/predict", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded",
-                },
-                body: formData.toString(),
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.error) {
-                        resultado.className = "error";
-                        resultado.innerText = "Error: " + data.error;
-                        return;
-                    }
-
-                    resultado.className = "";
-                    resultado.innerText = data.mensaje;
-                })
-                .catch(error => {
-                    resultado.className = "error";
-                    resultado.innerText = "Error en la solicitud.";
-                    console.error("Error:", error);
-                })
-                .finally(() => {
-                    button.disabled = false;
-                    button.innerText = "Predecir";
+            try {
+                const response = await fetch(apiUrl("/predict"), {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                    body: formData.toString(),
                 });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || "No fue posible calcular la estimación.");
+                }
+
+                resultado.className = "visible";
+                resultado.innerHTML =
+                    '<span class="result-label">Costo médico estimado</span>' +
+                    '<span class="result-value">' + data.formatted_charges + '</span>';
+                revisarServidor();
+            } catch (error) {
+                resultado.className = "error";
+                resultado.innerText = error instanceof TypeError
+                    ? "No se pudo conectar con Flask. Ejecuta app.py y abre http://127.0.0.1:5000/."
+                    : error.message;
+                revisarServidor();
+                console.error("Error:", error);
+            } finally {
+                button.disabled = false;
+                button.innerText = "Estimar costo médico";
+            }
         }
+
+        document.addEventListener("DOMContentLoaded", revisarServidor);
     </script>
 </head>
 <body>
-    <main class="contenedor">
-        <h1>Predicci&oacute;n de Math Score</h1>
-        <p class="texto">Completa el formulario para estimar la calificaci&oacute;n de matem&aacute;ticas.</p>
+    <main class="page">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">+</span>
+                <span>SeguroPredict</span>
+            </div>
+            <span id="server-status" class="status checking">Comprobando servidor...</span>
+        </header>
 
-        <form onsubmit="predecirMathScore(event)">
-            <div>
-                <label for="gender">Genero</label>
-                <select id="gender" name="gender" required>
-                    <option value="female">female</option>
-                    <option value="male">male</option>
-                </select>
+        <section class="layout">
+            <div class="intro">
+                <div>
+                    <p class="eyebrow">Estimación inteligente</p>
+                    <h1>Anticipa el costo de tu seguro médico.</h1>
+                    <p class="lead">
+                        Ingresa seis datos básicos y obtén una estimación inmediata
+                        basada en el historial del dataset de seguros.
+                    </p>
+                </div>
+
+                <div class="steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span>Completa tus datos</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span>El modelo los analiza</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span>Recibe la estimación</span>
+                    </div>
+                </div>
             </div>
 
-            <div>
-                <label for="race_ethnicity">Race/Ethnicity</label>
-                <select id="race_ethnicity" name="race_ethnicity" required>
-                    <option value="group A">group A</option>
-                    <option value="group B">group B</option>
-                    <option value="group C">group C</option>
-                    <option value="group D">group D</option>
-                    <option value="group E">group E</option>
-                </select>
+            <div class="panel">
+                <h2>Datos de la persona asegurada</h2>
+                <p class="panel-copy">Todos los campos son necesarios para calcular el costo.</p>
+
+                <form onsubmit="predecirCosto(event)">
+                    <div>
+                        <label for="age">Edad</label>
+                        <input id="age" name="age" type="number" min="18" max="64" step="1" value="35" required>
+                    </div>
+
+                    <div>
+                        <label for="sex">Sexo</label>
+                        <select id="sex" name="sex" required>
+                            <option value="female">Femenino</option>
+                            <option value="male">Masculino</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="bmi">Índice de masa corporal (IMC)</label>
+                        <input id="bmi" name="bmi" type="number" min="15" max="54" step="0.01" value="27.50" required>
+                    </div>
+
+                    <div>
+                        <label for="children">Hijos o dependientes</label>
+                        <input id="children" name="children" type="number" min="0" max="5" step="1" value="0" required>
+                    </div>
+
+                    <div>
+                        <label for="smoker">¿La persona fuma?</label>
+                        <select id="smoker" name="smoker" required>
+                            <option value="no">No</option>
+                            <option value="yes">Sí</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="region">Región de residencia</label>
+                        <select id="region" name="region" required>
+                            <option value="northeast">Noreste</option>
+                            <option value="northwest">Noroeste</option>
+                            <option value="southeast">Sureste</option>
+                            <option value="southwest">Suroeste</option>
+                        </select>
+                    </div>
+
+                    <button class="field-wide" type="submit">Estimar costo médico</button>
+                </form>
+
+                <div id="resultado" aria-live="polite"></div>
+                <p class="disclaimer">
+                    Resultado orientativo generado por un modelo académico de regresión
+                    lineal; no sustituye una cotización real.
+                </p>
             </div>
-
-            <div>
-                <label for="parental_level_of_education">Nivel educativo de los padres</label>
-                <select id="parental_level_of_education" name="parental_level_of_education" required>
-                    <option value="some high school">some high school</option>
-                    <option value="high school">high school</option>
-                    <option value="some college">some college</option>
-                    <option value="associate's degree">associate's degree</option>
-                    <option value="bachelor's degree">bachelor's degree</option>
-                    <option value="master's degree">master's degree</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="lunch">Lunch</label>
-                <select id="lunch" name="lunch" required>
-                    <option value="standard">standard</option>
-                    <option value="free/reduced">free/reduced</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="test_preparation_course">Curso de preparacion</label>
-                <select id="test_preparation_course" name="test_preparation_course" required>
-                    <option value="none">none</option>
-                    <option value="completed">completed</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="reading_score">Reading score</label>
-                <input id="reading_score" name="reading_score" type="number" min="0" max="100" step="1" value="72" required>
-            </div>
-
-            <div>
-                <label for="writing_score">Writing score</label>
-                <input id="writing_score" name="writing_score" type="number" min="0" max="100" step="1" value="74" required>
-            </div>
-
-            <button type="submit">Predecir</button>
-        </form>
-
-        <div id="resultado">Aun no hay prediccion.</div>
+        </section>
     </main>
 </body>
 </html>
